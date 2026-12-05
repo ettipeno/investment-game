@@ -1,0 +1,31 @@
+.back-bar {
+    position: absolute;
+    top: 25px;
+    right: 30px;
+    z-index: 10;
+}
+
+.back-button {
+    margin: 0;
+    padding: 8px 18px;
+    background: #333;
+    color: white;
+    border: 1px solid #555;
+    border-radius: 6px;
+    font: 14px Arial, sans-serif;
+    cursor: pointer;
+}
+
+.back-button:hover {
+    background: #444;
+}
+
+.back-bar + .app,
+.back-bar + .container-fluid {
+    margin-top: 65px;
+}
+
+/* The investment page has a video before the app. */
+.back-bar ~ .app {
+    margin-top: 65px;
+}

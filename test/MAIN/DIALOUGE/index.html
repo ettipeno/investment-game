@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html>
+<head>
+<style>
+
+    
+body {
+    background: #1e1e1e;
+    font-family: Arial, sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    color: white;
+}
+
+.dialogue-box {
+    width: 500px;
+    background: #2c2c2c;
+    border: 3px solid #4a90e2;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 0 15px rgba(74, 144, 226, 0.5);
+}
+
+.character-name {
+    font-weight: bold;
+    color: #4a90e2;
+    margin-bottom: 10px;
+}
+
+.dialogue-text {
+    font-size: 18px;
+    line-height: 1.5;
+}
+
+.next-btn {
+    margin-top: 15px;
+    padding: 8px 15px;
+    background: #4a90e2;
+    border: none;
+    border-radius: 6px;
+    color: white;
+    cursor: pointer;
+}
+/*organize it later alex im too bored and W3 is peak*/
+        .navbar {
+            background-image: url('../ASSETS/PICTURES/back.png');
+        }
+</style>
+    <link rel="stylesheet" href="../back.css">
+</head>
+      
+<body>
+    <div class="back-bar">
+        <button type="button" class="back-button" onclick="window.location.href='/home.html'">Back</button>
+    </div>
+
+<div class="dialogue-box">
+    <div class="character-name" id="name">Alex</div>
+    <div class="dialogue-text" id="dialogue">
+        Welcome to the investment simulator!
+    </div>
+    <button class="next-btn" onclick="nextDialogue()">
+        Next
+    </button>
+
+</div>
+
+<script>
+const dialogues = [
+    {
+        name: "Ethan",
+        text: "Hello, you are my new investment assistant."
+    },
+    {
+        name: "Ethan",
+        text: "You'll be managing my stocks and growing your portfolio."
+    },
+    {
+        name: "Ethan",
+        text: "The more money you make, the more I can pay you."
+    },
+    {
+        name: "Ethan",
+        text: "Let's begin with the basics of investing."
+    },
+    {
+        name: "Ethan",
+        text: "I'll guide you through the process."
+    },
+    {
+        name: "Ethan",
+        text: "Remember, investing is a long-term game. You must be patient and strategic."
+    },
+    {
+        name: "Ethan",
+        text: "Always do your research and watch the market trends."
+    },
+    {
+        name: "Ethan",
+        text: "Diversification is key. Don't put all your eggs in one basket."
+    },
+    {
+        name: "Ethan",
+        text: "Keep track of your investments and adjust your strategy as needed."
+    },
+    {
+        name: "Ethan",
+        text: "Now, let's start making some smart investment decisions!"
+    }
+];
+
+let current = 0;
+
+function nextDialogue() {
+    current++;
+
+    if (current >= dialogues.length) {
+        current = 0;
+    }
+
+    document.getElementById("name").textContent =
+        dialogues[current].name;
+
+    document.getElementById("dialogue").textContent =
+        dialogues[current].text;
+}
+</script>
+
+</body>
+</html>

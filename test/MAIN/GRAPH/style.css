@@ -1,0 +1,59 @@
+body {
+background-color: #f8f9fa;
+font-family: Inter, Apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+
+}
+        .stock-btn {
+            min-width: 120px;
+        }
+        .stock-btn.active {
+            background-color: #0d6efd;
+            color: white;
+        }
+        .stock-btn:hover {
+            background-color: #0d6efd;
+            color: white;
+        }
+        .stock-btn:focus {
+            box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.5);
+        }
+        .navbar {
+            background-color: #0d6efd;
+            background-image: url('../ASSETS/PICTURES/back.png');
+        }
+
+        .card {
+            border: none;
+            border-radius: 15px;
+        }
+        .card-header {
+            background-color: #0d6efd;
+            color: white;
+            border-top-left-radius: 15px;
+            border-top-right-radius: 15px;
+        }
+        .card-body {
+            background-color: white;
+            border-bottom-left-radius: 15px;
+            border-bottom-right-radius: 15px;
+        }
+        .card-footer {
+            background-color: #f8f9fa;
+            border-bottom-left-radius: 15px;
+            border-bottom-right-radius: 15px;
+        }
+        .card-footer .btn {
+            background-color: #0d6efd;
+            color: white;
+        }
+        .card-footer .btn:hover {
+            background-color: #0b5ed7;
+            color: white;
+        }
+        .card-footer .btn:focus {
+            box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.5);
+        }
+
+        #stockChart {
+            height: 400px !important;
+        }

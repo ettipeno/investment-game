@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Chat</title>
+ 
+    
+
+
+
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    background:#121212;
+    color:white;
+    font-family:Arial,sans-serif;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    min-height:100vh;
+}
+
+.container{
+    width:90%;
+    max-width:800px;
+}
+
+h1{
+    margin-bottom:15px;
+}
+
+textarea{
+    width:100%;
+    height:140px;
+    padding:15px;
+    border:none;
+    border-radius:10px;
+    background:#222;
+    color:white;
+    resize:none;
+    outline:none;
+}
+
+button{
+    margin-top:10px;
+    padding:12px 20px;
+    border:none;
+    border-radius:10px;
+    background:#4CAF50;
+    color:white;
+    font-size:16px;
+    cursor:pointer;
+}
+
+button:hover{
+    background:#43a047;
+}
+
+#response{
+    margin-top:20px;
+    padding:15px;
+    background:#222;
+    border-radius:10px;
+    min-height:150px;
+    white-space:pre-wrap;
+}
+</style>
+
+    <link rel="stylesheet" href="../back.css">
+</head>
+<body>
+    <div class="back-bar">
+        <button type="button" class="back-button" onclick="window.location.href='/home.html'">Back</button>
+    </div>
+
+<div class="container">
+    <h1>AI Assistant</h1>
+
+    <textarea
+        id="prompt"
+        placeholder="Ask the AI something..."
+    ></textarea>
+
+    <button onclick="askAI()">Send</button>
+
+    <div id="response">
+        AI response appears here...
+    </div>
+</div>
+
+<script>
+function gameSnapshot(){
+    try {
+        const save = JSON.parse(localStorage.getItem("investment-game-v1"));
+        if (!save) return null;
+        const g = save.game;
+        return {date:save.date, month:g.completedMonths+1, cash:g.cash, netWorth:save.netWorth,
+            quota:save.quota, quotaRate:save.quotaRate, quotaProfit:g.quotaProfit, quotaStage:save.quotaLabel || "Six-month profit quota", quotaMonthsLeft:(save.quotaLength || 6)-g.quotaMonths, quotaStartWorth:g.quotaStartWorth, lastProfit:g.lastProfit, ended:g.ended, endMessage:g.endMessage,
+            pendingChoice:g.pendingChoice, companyOffers:save.companyOffers||[], news:g.news, investments:g.portfolio,
+            stocks:Object.values(save.stocks).filter(c=>(g.unlockedTickers ? g.unlockedTickers.includes(c.ticker) : c.availableYear<=g.year) && c.currentPrice>0 && !c.deathYear).map(c=>({ticker:c.ticker,name:c.name,price:c.currentPrice,shares:g.holdings[c.ticker]}))};
+    } catch {return null;}
+}
+async function askAI(){
+
+    const prompt =
+        document.getElementById("prompt").value;
+
+    const responseBox =
+        document.getElementById("response");
+
+    if(!prompt.trim()){
+        responseBox.textContent =
+        "Please enter a prompt.";
+        return;
+    }
+
+    responseBox.textContent = "Thinking...";
+
+    try{
+
+        const res = await fetch(
+            "/chat",
+            {
+                method:"POST",
+                headers:{
+                    "Content-Type":"application/json"
+                },
+                body:JSON.stringify({
+                    prompt:prompt,
+                    state: gameSnapshot()
+                })
+            }
+        );
+
+        const data = await res.json();
+
+        responseBox.textContent =
+            data.response;
+
+    }catch(error){
+
+        console.error(error);
+
+        responseBox.textContent =
+        "Could not connect to the AI server. Make sure server.js is running.";
+    }
+}
+</script>
+
+</body>
+</html>
