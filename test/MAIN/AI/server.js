@@ -19,7 +19,7 @@ for (const folder of ["PUBLIC", "GRAPH", "DIALOUGE", "ASSETS", "MUSIC", "NEWS"])
     app.use(`/${folder}`, express.static(path.join(root, folder), { dotfiles: "ignore" }));
 }
 app.get("/AI/index.html", (req, res) => res.sendFile(path.join(__dirname, "index.html")));
-app.get(["/home.html", "/styles.css", "/back.css"], (req, res) => res.sendFile(path.join(root, req.path.slice(1))));
+app.get(["/home.html", "/styles.css", "/back.css", "/game-guide.js"], (req, res) => res.sendFile(path.join(root, req.path.slice(1))));
 
 app.get("/", (req, res) => {
     res.sendFile(path.join(__dirname, "..", "home.html"));
@@ -42,10 +42,10 @@ app.post("/chat", async (req, res) => {
         });
 
     } catch (error) {
-        console.error(error);
+        console.error("AI request failed:", error.status, error.code, error.message);
 
         res.status(500).json({
-            response: "AI request failed."
+            response: "AI request failed. Please try again or ask the game administrator to check the AI service."
         });
     }
 });

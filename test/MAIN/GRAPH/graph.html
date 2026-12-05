@@ -7,7 +7,7 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script src="graph.js" defer></script>
 <link rel="stylesheet" href="style.css">
-<title>Investment Simulator</title>
+<title>Stock Changes</title>
     <link rel="stylesheet" href="../back.css">
 </head>
 <body>
@@ -15,7 +15,7 @@
         <button type="button" class="back-button" onclick="window.location.href='/home.html'">Back</button>
     </div>
   
-<div class="container-fluid py-4">
+<div class="container-fluid py-4"><h1>Stock Changes</h1><section id="game-stats"></section>
 
     <div class="row">
 
@@ -71,7 +71,7 @@
 
                 <div class="card-body">
 
-                    <canvas id="stockChart"></canvas>
+                    <canvas id="stockChart"></canvas><section id="stock-news-log"></section>
 
                 </div>
 
@@ -86,5 +86,6 @@
 
 
 
+<script src="/game-guide.js" defer></script>
 </body>
 </html>

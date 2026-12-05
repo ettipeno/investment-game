@@ -377,7 +377,7 @@ function updateUI(){
  renderCompanyShop();
 }
 
-function finishGame(message){game.endMessage=message;game.ended=true;game.pendingChoice=false;$("choicePanel").classList.add("hidden");notice(message);logEvent(message);updateUI();if(message.startsWith("GAME OVER")){gameOver();}}
+function finishGame(message){game.endMessage=message;game.ended=true;game.pendingChoice=false;$("choicePanel").classList.add("hidden");notice(message);logEvent(message);updateUI();if(message.startsWith("GAME OVER")){window.dispatchEvent(new Event("investment-game-over"));}}
 function checkBankruptcy(){if(netWorth()<=.005){game.cash=0;finishGame("GAME OVER — You have no remaining cash or investments.");return true;}return false;}
 function validAmount(raw){const value=Number(raw);return Number.isFinite(value)&&value>0?Math.round(value*100)/100:0;}
 function invest(key,amt){
@@ -513,6 +513,7 @@ function finishMonth(){
   game.quotaMonths=0;
   game.quotaProfit=0;
   game.quotaStartWorth=netWorth();
+   logEvent(`Ethan: Your next six-month quota is ${money(quota())}.`);
  }
  updateUnlocks();generateNews();updateUI();
 }
@@ -565,6 +566,7 @@ function renderStocksList(){
  if(!list.childElementCount){const p=document.createElement("p");p.textContent="No stocks match your search.";list.append(p);}
 }
 function restart(){resetState();$("eventLog").replaceChildren();logEvent("Welcome! You have $10,000. Advance one month at a time.");
+ logEvent(`Ethan: Your first six-month quota is ${money(quota())}.`);
  $("stocksPanel").classList.add("hidden");$("choicePanel").classList.add("hidden");clearNotice();updateUI();}
 function initialize(){
  renderInvestments();const sectorSelect=$("stockFilter");
