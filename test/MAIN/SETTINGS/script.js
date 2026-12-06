@@ -1,6 +1,6 @@
 const achievements = [
     {
-        name: "First Investment", 
+        name: "First Investment",
         description: "Buy your first stock."
     },
     {
@@ -31,7 +31,6 @@ const lifeTimeStats = {
     netWorth: 0
 };
 
-//hmmm
 function updateAchievements() {
     const achievementProgress = document.getElementById("achievementProgress");
 
@@ -63,7 +62,7 @@ function updateLifeTimeStats() {
     successfulTradesElement.textContent = lifeTimeStats.successfulTrades;
     netWorthElement.textContent =
         "$" + lifeTimeStats.netWorth.toLocaleString();
-}//credits here
+}
 
 document.getElementById("playVideoBtn").addEventListener("click", () => {
     const video = document.getElementById("endingVideo");
