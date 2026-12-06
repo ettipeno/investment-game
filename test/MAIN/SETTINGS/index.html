@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Settings</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<style>
+body{
+    background: linear-gradient(180deg,#0b1220,#000);
+    color:white;
+    min-height:100vh;
+    font-family:Arial,sans-serif;
+}
+
+.settings-card{
+    background:#151c2b;
+    border:1px solid #293040;
+    border-radius:15px;
+    padding:25px;
+    margin-bottom:20px;
+}
+
+h1{
+    text-align:center;
+    margin-bottom:30px;
+}
+
+.achievement{
+    background:#202939;
+    border-radius:10px;
+    padding:12px;
+    margin-bottom:10px;
+}
+
+.locked{
+    opacity:.5;
+}
+
+.back-btn{
+    position:absolute;
+    top:20px;
+    left:20px;
+}
+
+.slider-value{
+    color:#0d6efd;
+    font-weight:bold;
+}
+</style>
+</head>
+<body>
+
+<div class="container py-5">
+ <div class="credits"></div>
+
+    <button id="playVideoBtn">Watch Ending Scene</button>
+
+    <video id="endingVideo" width="100%" style="display:none;">
+        <source src="1201.mp4" type="video/mp4">
+        Your browser does not support the video tag.
+    </video>
+        <p>Settings</p>
+    </div>
+
+    <a href="../home.html" class="btn btn-outline-light back-btn">
+        ← Back
+    </a>
+
+    <h1>Settings</h1>
+
+    <div class="settings-card">
+        <h3>Master Volume</h3>
+
+        <input
+            type="range"
+            class="form-range"
+            min="0"
+            max="100"
+            value="75"
+            id="masterVolume">
+
+        <div>
+            Volume:
+            <span id="masterValue" class="slider-value">75%</span>
+        </div>
+    </div>
+
+    <div class="settings-card">
+        <h3>Music Volume</h3>
+
+        <input
+            type="range"
+            class="form-range"
+            min="0"
+            max="100"
+            value="70"
+            id="musicVolume">
+
+        <div>
+            Music:
+            <span id="musicValue" class="slider-value">70%</span>
+        </div>
+    </div>
+
+    <div class="settings-card">
+        <h3>Sound Effects</h3>
+
+        <input
+            type="range"
+            class="form-range"
+            min="0"
+            max="100"
+            value="80"
+            id="sfxVolume">
+
+        <div>
+            SFX:
+            <span id="sfxValue" class="slider-value">80%</span>
+        </div>
+    </div>
+
+    <div class="settings-card">
+        <h3>Achievement Progress</h3>
+
+        <div class="progress mb-3">
+            <div
+                class="progress-bar"
+                style="width:60%"
+                id="achievementProgress">
+                60%
+            </div>
+        </div>
+
+        <p>3 / 5 Achievements Unlocked</p>
+    </div>
+
+    <div class="settings-card">
+        <h3>Achievements</h3>
+
+        <div class="achievement">
+            First Investment
+            <br>
+            <small>Buy your first stock.</small>
+        </div>
+
+        <div class="achievement">
+            $100,000 Portfolio
+            <br>
+            <small>Reach a portfolio value of $100,000.</small>
+        </div>
+
+        <div class="achievement">
+            Millionaire
+            <br>
+            <small>Reach $1,000,000 net worth.</small>
+        </div>
+
+        <div class="achievement locked">
+            Market Expert
+            <br>
+            <small>Complete 50 successful trades.</small>
+        </div>
+
+        <div class="achievement locked">
+            Stock Master
+            <br> //line break i had to google this lmao
+            <small>Own shares in 10 companies.</small>
+        </div>
+    </div>
+
+</div>
+
+<script src="script.js" defer></script>
+</body>
+</html>

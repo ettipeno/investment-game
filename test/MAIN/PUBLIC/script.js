@@ -2,7 +2,7 @@
 
 // Fictional market simulator. Every turn represents one month.
 const START_YEAR = 2000;
-
+const START_MONTH = 29;
 const STARTING_CASH = 10000;
 const money = n => new Intl.NumberFormat("en-US", {style:"currency",currency:"USD",maximumFractionDigits:2}).format(n);
 const clampMoney = n => Math.max(0, Math.round((n + Number.EPSILON) * 100) / 100);
@@ -102,7 +102,7 @@ function gameOver() {
 
     video.style.display = "block";
     video.play().catch(()=>{video.style.display="none";});
-}//CREDITS RIGHT HERE BTW rannvi
+}//CREDITS RIGHT HERE BTW rannvi // nice alex
 const investingQuotes = [
   {quote:"The stock market is a device for transferring money from the impatient to the patient.",by:"Commonly attributed to Warren Buffett"},
   {quote:"Know what you own, and know why you own it.",by:"Peter Lynch"},
@@ -340,7 +340,7 @@ function restoreGame(){
  }catch(e){console.warn("Could not restore save",e);return false;}
 }
 function resetState() {
-  game={turn:1,completedMonths:0,year:START_YEAR,month:1,cash:STARTING_CASH,
+  game={turn:1,completedMonths:0,year:START_YEAR,month:30,cash:STARTING_CASH,
     holdings:Object.fromEntries(Object.keys(companyData).map(t=>[t,0])),
     portfolio:Object.fromEntries(Object.keys(investments).map(k=>[k,0])),
     realEstateLots:[],marketMood:"neutral",ended:false,pendingChoice:false,carBroken:false,quotaStartWorth:STARTING_CASH,quotaPeriod:0,quotaVersion:2,quotaMonths:0,quotaProfit:0,lastProfit:null,log:[],news:[]};

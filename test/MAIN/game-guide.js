@@ -39,4 +39,9 @@
  function advance(){localStorage.setItem(KEY,String(++i));show();}
  function show(){cleanup();tip?.remove();focus?.classList.remove('guide-focus');if(i>=steps.length||document.querySelector('.game-over-screen'))return;const [where,selector,text,action]=steps[i];if(where!==here)return;focus=document.querySelector(selector);if(!focus)return;focus.classList.add('guide-focus');focus.scrollIntoView({block:'center',behavior:'smooth'});tip=el('section','',document.body);tip.className='guide-tip';el('strong',`Tutorial ${i+1}/${steps.length}`,tip);el('p',text,tip);const skip=el('button','Skip tutorial',tip);skip.onclick=()=>{i=steps.length;localStorage.setItem(KEY,String(i));show()};if(action==='next'||action==='finish'){const next=el('button',action==='finish'?'Finish tutorial':'Continue',tip);next.onclick=advance;}else{const target=action==='ask'?document.querySelector('button[onclick="askAI()"]'):focus;const fn=()=>{if(action==='ask'&&!document.querySelector('#prompt').value.trim())return;localStorage.setItem(KEY,String(++i));setTimeout(show,0);};target.addEventListener('click',fn);cleanup=()=>target.removeEventListener('click',fn);}}
  document.querySelector('#replay-guide')?.addEventListener('click',()=>{i=0;localStorage.setItem(KEY,'0');show()});show();
+ //mate u forgot the gebid
+ document.getElementById("replay-guide").addEventListener("click", () => {
+        advance(); // Reset the tutorial progress
+        show(); // Show the first step of the tutorial
+    });
 })();
