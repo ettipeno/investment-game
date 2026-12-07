@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Investment Simulator</title>
   <link rel="stylesheet" href="styles.css">
+  <script src="../upgrades.js" defer></script>
   <script src="script.js" defer></script>
     <link rel="stylesheet" href="../back.css">
 </head>
@@ -14,9 +15,6 @@
     <div class="back-bar">
         <button type="button" class="back-button" onclick="window.location.href='../home.html'">Back</button>
     </div>
-  <video id="1201.mp4" width="100%" style="display:none;">
-    <source src="1201.mp4" class="credits" type="video/mp4">
-</video>
   <div class="app">
     <header class="header">
       <div><h1>Investment Simulator</h1><p class="subtitle">Build wealth, navigate surprises, and survive the market.</p></div>
@@ -29,6 +27,7 @@
       <div class="status-item"><span class="label">Investments</span><strong id="portfolioValue">$0.00</strong></div>
       <div class="status-item"><span class="label">Net worth</span><strong id="netWorth">$10,000.00</strong></div>
     </section>
+    <p id="tradeStatus" style="padding:0 16px"></p>
     <div id="notice" class="notice hidden" role="status"></div>
     <main class="main">
       <section class="investments-panel">

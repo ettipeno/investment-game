@@ -103,7 +103,7 @@ function gameSnapshot(){
         const g = save.game;
         return {date:save.date, month:g.completedMonths+1, cash:g.cash, netWorth:save.netWorth,
             quota:save.quota, quotaRate:save.quotaRate, quotaProfit:g.quotaProfit, quotaStage:save.quotaLabel || "Six-month profit quota", quotaMonthsLeft:(save.quotaLength || 6)-g.quotaMonths, quotaStartWorth:g.quotaStartWorth, lastProfit:g.lastProfit, ended:g.ended, endMessage:g.endMessage,
-            pendingChoice:g.pendingChoice, companyOffers:save.companyOffers||[], news:g.news, investments:g.portfolio,
+            upgradeSummary:save.upgradeSummary||null, pendingChoice:g.pendingChoice, companyOffers:save.companyOffers||[], news:g.news, investments:g.portfolio,
             stocks:Object.values(save.stocks).filter(c=>(g.unlockedTickers ? g.unlockedTickers.includes(c.ticker) : c.availableYear<=g.year) && c.currentPrice>0 && !c.deathYear).map(c=>({ticker:c.ticker,name:c.name,price:c.currentPrice,shares:g.holdings[c.ticker]}))};
     } catch {return null;}
 }
