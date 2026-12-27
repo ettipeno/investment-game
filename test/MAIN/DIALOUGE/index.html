@@ -1,75 +1,191 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-<style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Messages | Investment Simulator</title>
 
-    
+<link rel="stylesheet" href="../back.css">
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
 body {
-    background: #1e1e1e;
+    margin: 0;
+    background: #121212;
     font-family: Arial, sans-serif;
     display: flex;
     justify-content: center;
     align-items: center;
-    height: 100vh;
+    min-height: 100vh;
     color: white;
 }
 
-.dialogue-box {
-    width: 500px;
-    background: #2c2c2c;
-    border: 3px solid #4a90e2;
-    border-radius: 12px;
-    padding: 20px;
-    box-shadow: 0 0 15px rgba(74, 144, 226, 0.5);
+.phone {
+    width: 390px;
+    height: 680px;
+    max-width: 95vw;
+    max-height: 90vh;
+    background: #1e1e1e;
+    border: 2px solid #383838;
+    border-radius: 25px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: 0 15px 45px rgba(0,0,0,0.5);
 }
 
-.character-name {
+.chat-header {
+    background: #252525;
+    padding: 18px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border-bottom: 1px solid #383838;
+}
+
+.avatar {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: #4a90e2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
     font-weight: bold;
-    color: #4a90e2;
-    margin-bottom: 10px;
 }
 
-.dialogue-text {
-    font-size: 18px;
+.contact-info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.contact-name {
+    font-size: 17px;
+    font-weight: bold;
+}
+
+.contact-status {
+    font-size: 12px;
+    color: #55d68a;
+}
+
+.chat-area {
+    flex: 1;
+    padding: 20px 15px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.message {
+    max-width: 82%;
+    padding: 12px 15px;
+    border-radius: 17px;
+    font-size: 15px;
     line-height: 1.5;
+    animation: messageAppear 0.25s ease;
+}
+
+.received {
+    align-self: flex-start;
+    background: #343434;
+    border-bottom-left-radius: 5px;
+}
+
+.sent {
+    align-self: flex-end;
+    background: #4a90e2;
+    border-bottom-right-radius: 5px;
+}
+
+.chat-footer {
+    padding: 15px;
+    background: #252525;
+    border-top: 1px solid #383838;
 }
 
 .next-btn {
-    margin-top: 15px;
-    padding: 8px 15px;
+    width: 100%;
+    padding: 13px;
     background: #4a90e2;
-    border: none;
-    border-radius: 6px;
     color: white;
+    border: none;
+    border-radius: 20px;
+    font-size: 15px;
+    font-weight: bold;
     cursor: pointer;
+    transition: background 0.2s;
 }
-/*organize it later alex im too bored and W3 is peak*/
-        .navbar {
-            background-image: url('../ASSETS/PICTURES/back.png');
-        }
+
+.next-btn:hover {
+    background: #3678c5;
+}
+
+.next-btn:disabled {
+    background: #444;
+    color: #aaa;
+    cursor: default;
+}
+
+@keyframes messageAppear {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media (max-width: 450px) {
+    .phone {
+        height: 85vh;
+        border-radius: 18px;
+    }
+}
 </style>
-    <link rel="stylesheet" href="../back.css">
 </head>
-      
+
 <body>
-    <div class="back-bar">
-        <button type="button" class="back-button" onclick="window.location.href='/home.html'">Back</button>
+
+<div class="back-bar">
+    <button type="button" class="back-button" onclick="window.location.href='/home.html'">
+        Back
+    </button>
+</div>
+
+<div class="phone">
+
+    <div class="chat-header">
+        <div class="avatar">E</div>
+
+        <div class="contact-info">
+            <div class="contact-name">Ethan</div>
+            <div class="contact-status">● Online</div>
+        </div>
     </div>
 
-<div class="dialogue-box">
-    <div class="character-name" id="name">Alex</div>
-    <div class="dialogue-text" id="dialogue">
-        Welcome to the investment simulator!
+    <div class="chat-area" id="chatArea"></div>
+
+    <div class="chat-footer">
+        <button class="next-btn" id="nextBtn" onclick="nextDialogue()">
+            Next Message →
+        </button>
     </div>
-    <button class="next-btn" onclick="nextDialogue()">
-        Next
-    </button>
 
 </div>
 
 <script>
 const dialogues = [
-    {
+   {
         name: "Ethan",
         text: "Hello, you are my new investment assistant."
     },
@@ -108,26 +224,163 @@ const dialogues = [
     {
         name: "Ethan",
         text: "Now, let's start making some smart investment decisions!"
-    }
+    },
+    {
+        name: "Wife",
+        text: "I've been stressed lately."
+    },
+    {
+        name: "Wife",
+        text: "My friends are planning a spa weekend."
+    },
+    {
+        name: "Wife",
+        text: "I'd really like to go, but Ethan said I should ask you first."
+    },
+    {
+        name: "Wife",
+        text: "I'd really like to go, but Ethan said I should ask you first."
+    },
+    {
+        name: "Wife",
+        text: "Really?"
+    },
+
+   {
+        name: "Wife",
+        text: "Thank you. I honestly needed this."
+   },
+   {
+        name: "Wife",
+        text: "I'll make the most of it."
+   },
+   {
+        name: "Wife",
+        text: "Oh. Okay."
+   },
+   {
+        name: "Wife",
+        text: "I guess the markets need me more than my family does."
+   },
+   {
+        name: "Wife",
+        text: "I found a purse I absolutely love."
+   },
+   {
+        name: "Wife",
+        text: "I know it's expensive."
+   },
+   {
+        name: "Wife",
+        text: "But I've been looking at it for months."
+   },
+  {
+        name: "Wife",
+        text: "Thank you!"
+   },
+   {
+        name: "Wife",
+        text: "I can't believe it"
+   },
+   {
+        name: "Wife",
+        text: "Don't worry about it."
+   },
+   {
+        name: "Wife",
+        text: "It's only something I've wanted for the last three years."
+   },
+  {
+        name: "Son",
+        text: "Hey, can I ask you something?"
+   },
+  {
+        name: "Son",
+        text: "My favorite football team is playing this Sunday."
+   },
+  {
+        name: 'Son',
+        text: "Do you think that spending this much amount of money for 1 day is fine?"
+   },
+  {
+        name: "Son",
+        text: "Seriously!"
+   },
+  {
+        name: 'Son',
+        text: "I’ve been wanting to go to a game for so long!"
+   },
+  {
+        name: "Son",
+        text: "This is going to be the best day ever!"
+   },
+  {
+        name: "Son",
+        text: "No worries."
+   },
+  {
+        name: "Son",
+        text: "It would’ve been my first game."
+   },
+  {
+        name: "Son",
+        text: "Can we talk for a minute."
+   },
+  {
+        name: "Son",
+        text: "All my friends are buying a console to play the latest game."
+   },
+  {
+        name: "Son",
+        text: "No way!"
+   },
+  {
+        name: "Son",
+        text: "I’ll make sure to finish school work before gaming."
+   },
+  {
+        name: "Son",
+        text: "I won’t let you down!"
+   },
+  {
+        name: "Son",
+        text: "Aw man."
+   },
+  {
+        name: "Son",
+        text: "I guess I have to be the odd one out."
+   }
 ];
 
 let current = 0;
 
 function nextDialogue() {
+    if (current >= dialogues.length) {
+        return;
+    }
+
+    const chatArea = document.getElementById("chatArea");
+    const message = document.createElement("div");
+
+    message.classList.add("message", "received");
+    message.textContent = dialogues[current].text;
+
+    chatArea.appendChild(message);
+    chatArea.scrollTop = chatArea.scrollHeight;
+
     current++;
 
     if (current >= dialogues.length) {
-        current = 0;
+        const nextBtn = document.getElementById("nextBtn");
+        nextBtn.textContent = "Conversation Complete";
+        nextBtn.disabled = true;
     }
-
-    document.getElementById("name").textContent =
-        dialogues[current].name;
-
-    document.getElementById("dialogue").textContent =
-        dialogues[current].text;
 }
+
+nextDialogue();
 </script>
 
-<script src="/game-guide.js" defer></script>
+<script src=".../game-guide.js" defer></script>
+
 </body>
 </html>
