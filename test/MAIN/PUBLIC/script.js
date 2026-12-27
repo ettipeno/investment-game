@@ -2,7 +2,7 @@
 
 // Fictional market simulator. Every turn represents one month.
 const START_YEAR = 2000;
-const START_MONTH = 29;
+const START_MONTH = 1;
 const STARTING_CASH = 10000;
 const money = n => new Intl.NumberFormat("en-US", {style:"currency",currency:"USD",maximumFractionDigits:2}).format(n);
 const clampMoney = n => Math.max(0, Math.round((n + Number.EPSILON) * 100) / 100);
@@ -97,12 +97,7 @@ function newsRange(n){return [Math.min(3,Math.max(1,Math.floor(n/10))),Math.min(
 // Historical bankruptcy in original prototype: keep this fictional company unavailable.
 companyData.GHOSTBUSTERS.currentPrice=0;
 companyData.GHOSTBUSTERS.prices["2000-01"]=0;
-function gameOver() {
-    const video = document.getElementById("1201.mp4");
-
-    video.style.display = "block";
-    video.play().catch(()=>{video.style.display="none";});
-}//CREDITS RIGHT HERE BTW rannvi // nice alex
+function gameOver() { window.dispatchEvent(new Event("investment-game-over")); }//CREDITS RIGHT HERE BTW rannvi // nice alex
 const investingQuotes = [
   {quote:"The stock market is a device for transferring money from the impatient to the patient.",by:"Commonly attributed to Warren Buffett"},
   {quote:"Know what you own, and know why you own it.",by:"Peter Lynch"},
@@ -307,13 +302,14 @@ function quotaRate(){
 function quotaLabel(){return game.quotaPeriod < 3 ? `Tutorial quota ${game.quotaPeriod+1}/3` : "Six-month profit quota";}
 function quota(){return Math.max(50,Math.ceil(game.quotaStartWorth*quotaRate()/10 - 1e-9)*10);}
 function saveGame(){
- try {localStorage.setItem(SAVE_KEY,JSON.stringify({game,stocks:companyData,netWorth:netWorth(),date:simDate(),quota:quota(),quotaRate:quotaRate(),quotaLength:quotaLength(),quotaLabel:quotaLabel(),companyOffers:eligibleCompanies().map(c=>({ticker:c.ticker,name:c.name,cost:companyPrice()}))}));} catch(e){console.warn("Save unavailable",e);}
+ try {localStorage.setItem(SAVE_KEY,JSON.stringify({game,upgradeSummary:Upgrades.snapshot(game),stocks:companyData,netWorth:netWorth(),date:simDate(),quota:quota(),quotaRate:quotaRate(),quotaLength:quotaLength(),quotaLabel:quotaLabel(),companyOffers:eligibleCompanies().map(c=>({ticker:c.ticker,name:c.name,cost:companyPrice()}))}));} catch(e){console.warn("Save unavailable",e);}
 }
 function restoreGame(){
  try {
   const saved=JSON.parse(localStorage.getItem(SAVE_KEY));
   if(!saved || !saved.game || !Array.isArray(saved.game.news))return false;
   game=saved.game;
+  Upgrades.init(game);
   if(!Number.isInteger(game.companyPurchases))game.companyPurchases=0;
   if(game.quotaVersion!==2){
    if(game.completedMonths===0 && !game.pendingChoice){
@@ -340,12 +336,12 @@ function restoreGame(){
  }catch(e){console.warn("Could not restore save",e);return false;}
 }
 function resetState() {
-  game={turn:1,completedMonths:0,year:START_YEAR,month:30,cash:STARTING_CASH,
+  game={turn:1,completedMonths:0,year:START_YEAR,month:START_MONTH,cash:STARTING_CASH,
     holdings:Object.fromEntries(Object.keys(companyData).map(t=>[t,0])),
     portfolio:Object.fromEntries(Object.keys(investments).map(k=>[k,0])),
     realEstateLots:[],marketMood:"neutral",ended:false,pendingChoice:false,carBroken:false,quotaStartWorth:STARTING_CASH,quotaPeriod:0,quotaVersion:2,quotaMonths:0,quotaProfit:0,lastProfit:null,log:[],news:[]};
   Object.values(companyData).forEach(c=>{c.currentPrice=c.deathYear&&c.deathYear<=START_YEAR?0:100;c.prices={"2000-01":c.currentPrice};c.events={};});
- game.companyPurchases=0;game.unlockedTickers=[];updateUnlocks();generateNews();
+ Upgrades.init(game);game.companyPurchases=0;game.unlockedTickers=[];updateUnlocks();generateNews();
 }
 const simKey=()=>`${game.year}-${String(game.month).padStart(2,"0")}`;
 const simDate=()=>new Date(Date.UTC(game.year,game.month-1,1)).toLocaleString("en-US",{month:"long",year:"numeric",timeZone:"UTC"});
@@ -357,6 +353,9 @@ function logEvent(msg){const p=document.createElement("p");p.textContent=`${simD
 function notice(msg){$("notice").textContent=msg;$("notice").classList.remove("hidden");}
 function clearNotice(){$("notice").classList.add("hidden");}
 function updateUI(){
+ const u=Upgrades.init(game), limit=Upgrades.limit(game);
+ $("tradeStatus").textContent=u.job?`Job: ${money(Upgrades.salary(game))}/month · Transactions: ${u.trades}/${limit}`:"Transactions: unlimited";
+ for(const [key,inv] of Object.entries(investments)){const card=document.querySelector(`[data-key="${key}"]`);if(card){card.querySelector(".effective-return").textContent=`Base return: ${(inv.baseReturn*Upgrades.rate(game,key)*100).toFixed(2)}% / month`;card.querySelector(".effective-vol").textContent=`Volatility: ±${(inv.volatility*Upgrades.vol(game,key)*100).toFixed(2)}%`;}}
  $("companyCount").textContent=`${unlockedStocks().length} companies available. ${unlockedStocks().length<unlockOrder.length?`Next offers in ${6-game.completedMonths%6} month(s).`:"All companies unlocked."}`;
  $("quota").textContent=money(quota())+` (${(quotaRate()*100).toFixed(2)}%)`;
  $("quotaProgress").textContent=money(game.quotaProfit);
@@ -380,16 +379,18 @@ function updateUI(){
 function finishGame(message){game.endMessage=message;game.ended=true;game.pendingChoice=false;$("choicePanel").classList.add("hidden");notice(message);logEvent(message);updateUI();if(message.startsWith("GAME OVER")){window.dispatchEvent(new Event("investment-game-over"));}}
 function checkBankruptcy(){if(netWorth()<=.005){game.cash=0;finishGame("GAME OVER — You have no remaining cash or investments.");return true;}return false;}
 function validAmount(raw){const value=Number(raw);return Number.isFinite(value)&&value>0?Math.round(value*100)/100:0;}
+function tradeAllowed(){if(Upgrades.init(game).trades>=Upgrades.limit(game)){notice("Monthly transaction limit reached.");return false;}return true;}
+function recordTrade(){Upgrades.init(game).trades++;}
 function invest(key,amt){
- if(game.ended||game.pendingChoice)return;
+ if(game.ended||game.pendingChoice||!tradeAllowed())return;
  if(!investments[key]||amt<=0){notice("Enter a positive dollar amount.");return;}
  if(amt>game.cash+.001){notice("Not enough cash to make this investment.");return;}
  game.cash=clampMoney(game.cash-amt);game.portfolio[key]+=amt;
  if(key==="realEstate")game.realEstateLots.push({value:amt,unlockAfter:game.completedMonths+5});
- logEvent(`Invested ${money(amt)} in ${investments[key].name}.`);clearNotice();updateUI();
+ recordTrade();logEvent(`Invested ${money(amt)} in ${investments[key].name}.`);clearNotice();updateUI();
 }
 function sell(key,amt){
- if(game.ended||game.pendingChoice)return;
+ if(game.ended||game.pendingChoice||!tradeAllowed())return;
  if(!investments[key]||amt<=0){notice("Enter a positive dollar amount.");return;}
  if(amt>game.portfolio[key]+.001){notice("You cannot sell more than you own.");return;}
  if(key==="realEstate"){
@@ -400,24 +401,24 @@ function sell(key,amt){
    game.realEstateLots=game.realEstateLots.filter(l=>l.value>.001);
  }
  game.portfolio[key]=clampMoney(game.portfolio[key]-amt);game.cash=clampMoney(game.cash+amt);
- logEvent(`Sold ${money(amt)} of ${investments[key].name}.`);clearNotice();updateUI();
+ recordTrade();logEvent(`Sold ${money(amt)} of ${investments[key].name}.`);clearNotice();updateUI();
 }
 function buyStock(ticker,amount){
- if(game.ended||game.pendingChoice)return;
+ if(game.ended||game.pendingChoice||!tradeAllowed())return;
  const c=companyData[ticker];if(!c||!isAvailable(c)){notice("That stock is not unlocked yet.");return;}
  if(!amount||amount>game.cash+.001){notice("Enter a valid amount no greater than your available cash.");return;}
  const shares=roundShares(amount/c.currentPrice);
  if(shares<=0){notice("Amount too small to purchase shares.");return;}
  game.cash=clampMoney(game.cash-amount);game.holdings[ticker]+=shares;
- logEvent(`Bought ${shares.toFixed(4)} shares of ${ticker} for ${money(amount)}.`);clearNotice();updateUI();
+ recordTrade();logEvent(`Bought ${shares.toFixed(4)} shares of ${ticker} for ${money(amount)}.`);clearNotice();updateUI();
 }
 function sellStock(ticker,amount){
- if(game.ended||game.pendingChoice)return;
+ if(game.ended||game.pendingChoice||!tradeAllowed())return;
  const c=companyData[ticker];const total=game.holdings[ticker]*c.currentPrice;
  if(!amount||!c.currentPrice||amount>total+.01){notice("You cannot sell more stock than you own.");return;}
  const shares=amount>=total-.01?game.holdings[ticker]:Math.min(game.holdings[ticker],roundShares(amount/c.currentPrice));
  game.holdings[ticker]=roundShares(game.holdings[ticker]-shares);game.cash=clampMoney(game.cash+shares*c.currentPrice);
- logEvent(`Sold ${shares.toFixed(4)} shares of ${ticker} for ${money(shares*c.currentPrice)}.`);clearNotice();updateUI();
+ recordTrade();logEvent(`Sold ${shares.toFixed(4)} shares of ${ticker} for ${money(shares*c.currentPrice)}.`);clearNotice();updateUI();
 }
 function liquidateForExpense(amount){
  // Emergency expenses sell stock shares first, then funds, then locked real estate as a last resort.
@@ -451,7 +452,7 @@ function applyMarketMonth(){
  const trend=decideMood(),indexChange=trend+randomSwing(.035);
  for(const [key,inv] of Object.entries(investments)){
    const value=game.portfolio[key];if(!value)continue;
-   let rate=inv.baseReturn+randomSwing(inv.volatility);
+   let rate=inv.baseReturn*Upgrades.rate(game,key)+randomSwing(inv.volatility*Upgrades.vol(game,key));
    if(key==="indexFund")rate+=indexChange;
    if(key==="gold")rate-=indexChange*.65;
    if(key==="jewelry")rate-=indexChange*.2;
@@ -465,9 +466,10 @@ function applyMarketMonth(){
    if(!isAvailable(c))continue;
    // Stocks first listed after 2000 enter at a fictional $100.
    if(c.currentPrice<=0)c.currentPrice=100;
-   let priceTrend=c.ticker==="SP500"?indexChange:trend+randomSwing(c.volatility);
+   let priceTrend=c.ticker==="SP500"?trend+(indexChange-trend)*Upgrades.stockVol(game):trend+randomSwing(c.volatility*Upgrades.stockVol(game));
    const news=game.news.find(n=>n.ticker===c.ticker);
    if(news)priceTrend=news.direction*(.06+Math.random()*.08);
+   if(priceTrend>0)priceTrend*=Upgrades.stockGain(game);
    const oldPrice=c.currentPrice;
    c.currentPrice=Math.max(.01,Math.round(oldPrice*Math.max(.05,1+priceTrend)*100)/100);
    if(news){c.currentPrice=news.direction>0?Math.max(oldPrice+.01,c.currentPrice):Math.max(.01,Math.min(oldPrice-.01,c.currentPrice));c.currentPrice=clampMoney(c.currentPrice);c.events[simKey()]=news.text;logEvent(`${c.ticker} moved ${((c.currentPrice/oldPrice-1)*100).toFixed(1)}% after last month's news.`);}
@@ -520,7 +522,9 @@ function finishMonth(){
 function nextTurn(){
  if(game.ended||game.pendingChoice)return;
  clearNotice();const target=quota();const before=netWorth();game.completedMonths++;
- advanceCalendar();applyMarketMonth();game.lastProfit=clampMoney(netWorth())-clampMoney(before);
+ advanceCalendar();applyMarketMonth();
+ const pay=Upgrades.salary(game);if(pay){game.cash=clampMoney(game.cash+pay);logEvent(`Job income: ${money(pay)}.`);}Upgrades.init(game).trades=0;
+ game.lastProfit=clampMoney(netWorth())-clampMoney(before);
  game.quotaMonths++;
  game.quotaProfit+=game.lastProfit;
  if(game.quotaMonths===quotaLength()){
@@ -535,7 +539,7 @@ function renderInvestments(){
  const list=$("investmentList");list.replaceChildren();
  for(const [key,inv] of Object.entries(investments)){
  const card=document.createElement("article");card.className="investment-card";card.dataset.key=key;
- card.innerHTML=`<h3>${inv.name}</h3><p class="risk ${inv.risk.toLowerCase().replaceAll(" ","-")}">Risk: ${inv.risk}</p><p>Base return: ${(inv.baseReturn*100).toFixed(0)}% / month</p><p>Volatility: ±${(inv.volatility*100).toFixed(0)}%</p><p>${inv.special}</p><div class="allocation">Allocated: <strong id="alloc-${key}">$0.00</strong></div><div class="controls"><input class="trade-control" type="number" min="0.01" step="0.01" placeholder="Amount in dollars" aria-label="${inv.name} amount"><button class="btn invest trade-control">Invest</button><button class="btn sell trade-control">Sell</button></div>`;
+ card.innerHTML=`<h3>${inv.name}</h3><p class="risk ${inv.risk.toLowerCase().replaceAll(" ","-")}">Risk: ${inv.risk}</p><p class="effective-return">Base return: ${(inv.baseReturn*100).toFixed(0)}% / month</p><p class="effective-vol">Volatility: ±${(inv.volatility*100).toFixed(0)}%</p><p>${inv.special}</p><div class="allocation">Allocated: <strong id="alloc-${key}">$0.00</strong></div><div class="controls"><input class="trade-control" type="number" min="0.01" step="0.01" placeholder="Amount in dollars" aria-label="${inv.name} amount"><button class="btn invest trade-control">Invest</button><button class="btn sell trade-control">Sell</button></div>`;
  const input=card.querySelector("input");card.querySelector(".invest").addEventListener("click",()=>invest(key,validAmount(input.value)));
  card.querySelector(".sell").addEventListener("click",()=>sell(key,validAmount(input.value)));
  list.appendChild(card);
@@ -552,7 +556,7 @@ function renderStocksList(){
   const status="Tradable";
   card.innerHTML=`<h3></h3><p></p><div class="stock-price"></div><small></small><div class="stock-trade"><input class="trade-control" type="number" min="0.01" step="0.01" placeholder="Amount in dollars" aria-label="Trade amount for ${c.ticker}"><button class="btn invest trade-control">Buy</button><button class="btn sell trade-control">Sell</button></div>`;
   card.querySelector("h3").textContent=`${c.ticker} — ${c.name}`;
-  card.querySelector("p").textContent=`${c.sector} · Monthly volatility ±${Math.round(c.volatility*100)}% · ${status}`;
+  card.querySelector("p").textContent=`${c.sector} · Monthly volatility ±${((c.ticker==="SP500"?.035:c.volatility)*Upgrades.stockVol(game)*100).toFixed(2)}% · ${status}`;
   card.querySelector(".stock-price").textContent=available?money(c.currentPrice):"Not tradable";
   card.querySelector("small").textContent=`Owned: ${game.holdings[c.ticker].toFixed(4)} shares (${money(value)})`;
   const input=card.querySelector("input"),buy=card.querySelector(".invest"),sell=card.querySelector(".sell");
@@ -565,7 +569,7 @@ function renderStocksList(){
  }
  if(!list.childElementCount){const p=document.createElement("p");p.textContent="No stocks match your search.";list.append(p);}
 }
-function restart(){resetState();$("eventLog").replaceChildren();logEvent("Welcome! You have $10,000. Advance one month at a time.");
+function restart(){localStorage.removeItem(SAVE_KEY);localStorage.removeItem("investment-game-credits-seen");document.querySelector(".game-over-screen")?.remove();resetState();$("eventLog").replaceChildren();logEvent("Welcome! You have $10,000. Advance one month at a time.");
  logEvent(`Ethan: Your first six-month quota is ${money(quota())}.`);
  $("stocksPanel").classList.add("hidden");$("choicePanel").classList.add("hidden");clearNotice();updateUI();}
 function initialize(){

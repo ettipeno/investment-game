@@ -15,11 +15,11 @@ app.use(express.json());
 
 // Serve only public game files, not server code or credentials.
 const root = path.join(__dirname, "..");
-for (const folder of ["PUBLIC", "GRAPH", "DIALOUGE", "ASSETS", "MUSIC", "NEWS"]) {
+for (const folder of ["PUBLIC", "GRAPH", "DIALOUGE", "ASSETS", "MUSIC", "NEWS", "SETTINGS", "UPGRADES"]) {
     app.use(`/${folder}`, express.static(path.join(root, folder), { dotfiles: "ignore" }));
 }
 app.get("/AI/index.html", (req, res) => res.sendFile(path.join(__dirname, "index.html")));
-app.get(["/home.html", "/styles.css", "/back.css", "/game-guide.js"], (req, res) => res.sendFile(path.join(root, req.path.slice(1))));
+app.get(["/home.html", "/styles.css", "/back.css", "/game-guide.js", "/upgrades.js"], (req, res) => res.sendFile(path.join(root, req.path.slice(1))));
 
 app.get("/", (req, res) => {
     res.sendFile(path.join(__dirname, "..", "home.html"));
